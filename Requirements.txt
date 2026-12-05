@@ -1,0 +1,7 @@
+pandas
+pyarrow
+boto3
+pyspark==4.0.1
+databricks-sdk
+databricks-sql-connector
+apache-airflow-providers-databricks
