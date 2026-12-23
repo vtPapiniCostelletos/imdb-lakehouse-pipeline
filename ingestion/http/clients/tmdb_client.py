@@ -1,27 +1,36 @@
 from os import getenv
-from ingestion.http import get
+from ingestion.http.http import get
 
 
-class tmdbClient:
+class TmdbClient:
     """
     Client for interacting with the TMDB API.
     """
+
     BASE_URL = "https://api.themoviedb.org/3"
+    __slots__ = ("__token") #For security and memory optimization, this class uses __slots__ to restrict the attributes that can be set on instances of TmdbClient. In this case, only the __token attribute is allowed.
+     
 
     def __init__(self):
-        self.token = getenv("TMDB_API_KEY")
+        token = (getenv("TMDB_API_KEY")).strip()
 
-        if not self.token:
+        if not token:
             raise ValueError("TMDB_API_KEY environment variable is not set.")
 
-        self.headers = {
-            "Authorization": f"Bearer {self.token}"
-            ,"accept": "application/json"
-        }
+        self.__token = token
 
-    def get_popular(self, page: int | None = None) -> dict:
+    def __repr__(self) -> str: #For logging and debugging purposes, this method returns a string representation of the TmdbClient instance.
+        return "TmdbClient()"
+
+    def __headers(self) -> {dict:dict}: #For internal use only, this method returns the headers required for making requests to the TMDB API, including the authorization token.
+        
+        return {
+            "Authorization": f"Bearer {self.__token}"
+        }     
+
+    def get_popular_person(self, page: int | None = None) -> dict:
         """
-        Fetch details for a specific movie from TMDB.
+        Fetch details for a specific person from TMDB.
         """
 
         url = f"{self.BASE_URL}/person/popular"
@@ -30,7 +39,26 @@ class tmdbClient:
             "page": page
         }
 
-        #if params:
-        #    request_params.update(params)
+        return get(url, params=params, headers=self.__headers())
 
-        return get(url, params=params, headers=self.headers)
+    def get_popular_movie(self, page: int | None = None) -> dict:
+        """
+        Fetch details for a specific movie from TMDB.
+        """
+
+        url = f"{self.BASE_URL}/movie/top_rated"
+
+        params = {
+            "page": page
+        }
+
+        return get(url, params=params, headers=self.__headers())
+
+    def get_details(self, entity_type: ["person", "movie"], entity_id: int) -> dict:
+        """
+        Fetch details for a specific person or movie from TMDB.
+        """
+
+        url = f"{self.BASE_URL}/{entity_type}/{entity_id}"
+
+        return get(url, headers=self.__headers())
