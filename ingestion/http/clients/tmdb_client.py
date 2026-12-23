@@ -1,5 +1,5 @@
 from os import getenv
-from ingestion.http.http import get
+from ingestion.http.http_utils import get
 
 
 class TmdbClient:
